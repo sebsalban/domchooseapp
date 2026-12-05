@@ -4,9 +4,13 @@ import App from './App.jsx';
 import { BrowserRouter } from 'react-router-dom';
 import { register as registerServiceWorker } from './serviceWorkerRegistration';
 
+const routerBaseName = window.location.hostname === 'sebsalban.github.io'
+  ? '/domchooseapp'
+  : '/';
+
 ReactDOM.createRoot(document.getElementById('body')).render(
   <React.StrictMode>
-    <BrowserRouter basename="/domchooseapp">
+    <BrowserRouter basename={routerBaseName}>
       <App />
     </BrowserRouter>
   </React.StrictMode>

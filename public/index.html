@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Añade opciones y deja que DomChoose te ayude a decidir al azar." />
     <meta name="theme-color" content="#FFCE32" />
+    <script>
+      const basePath = window.location.hostname === "sebsalban.github.io" ? "/domchooseapp/" : "/";
+      const baseElement = document.createElement("base");
+      baseElement.href = basePath;
+      document.head.appendChild(baseElement);
+    </script>
     <link rel="icon" type="image/png" href="%PUBLIC_URL%/icons/icon-192x192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <script>
