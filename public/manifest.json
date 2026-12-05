@@ -1,24 +1,26 @@
 {
   "short_name": "DomChoose",
-  "name": "DomChoose App",
+  "name": "DomChoose — Decide con diversión",
   "icons": [
     {
       "src": "icons/icon-192x192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512x512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
     }
   ],
   "start_url": ".",
   "display": "standalone",
   "background_color": "#FFCE32",
-  "theme_color": "#323232",
+  "theme_color": "#FFCE32",
   "orientation": "portrait",
   "scope": ".",
   "shortcuts": [],
-  "description": "Make random decisions fun and stylish with DomChooseApp!"
+  "description": "Añade opciones y deja que DomChoose te ayude a decidir al azar."
 }

@@ -1,5 +1,7 @@
 // src/hooks/useOptionsManager.js
 import { useState } from "react";
+import { addUniqueOptions, parseOptions } from "../utils/options";
+import { getRandomOption } from "../utils/randomOption";
 
 const useOptionsManager = () => {
   const [options, setOptions] = useState([]);
@@ -8,41 +10,33 @@ const useOptionsManager = () => {
   const [errorMessages, setErrorMessages] = useState([]);
 
   const registerOptions = (input) => {
-    const splitOptions = input
-      .split(/[\n,]/)
-      .map(opt => opt.trim())
-      .filter(opt => opt !== "");
-
-    const currentOptionsLower = options.map(opt => opt.toLowerCase());
-    const uniqueInput = [];
-    const seen = new Set();
-    const duplicates = [];
-
-    for (let opt of splitOptions) {
-      const lowerOpt = opt.toLowerCase();
-      if (!seen.has(lowerOpt) && !currentOptionsLower.includes(lowerOpt)) {
-        seen.add(lowerOpt);
-        uniqueInput.push(opt);
-      } else {
-        duplicates.push(opt);
-      }
+    const parsedOptions = parseOptions(input);
+    if (!parsedOptions.length) {
+      setErrorMessages(["Escribe al menos una opción para empezar."]);
+      return false;
     }
-
-    if (uniqueInput.length > 0) {
-      setOptions(prev => [...prev, ...uniqueInput]);
+    if (parsedOptions.some((option) => option.length > 80)) {
+      setErrorMessages(["Cada opción puede tener hasta 80 caracteres."]);
+      return false;
     }
-
+    const { options: nextOptions, duplicates } = addUniqueOptions(options, parsedOptions);
+    if (nextOptions.length > 50) {
+      setErrorMessages(["Puedes registrar hasta 50 opciones."]);
+      return false;
+    }
+    setOptions(nextOptions);
     if (duplicates.length > 0) {
-      const messages = duplicates.map(opt => `This option has already been registered: ${opt.toUpperCase()}`);
+      const messages = duplicates.map(opt => `Esta opción ya está registrada: ${opt.toUpperCase()}`);
       setErrorMessages(messages);
     } else {
       setErrorMessages([]);
     }
+    return nextOptions.length > options.length;
   };
 
   const showRandom = () => {
-    const randomIndex = Math.floor(Math.random() * options.length);
-    setSelected(options[randomIndex]);
+    if (options.length < 2) return;
+    setSelected(getRandomOption(options));
     setShowModal(true);
   };
 

@@ -1,37 +1,36 @@
-# 🎲 Random Option Picker PWA
+# DomChoose
 
-Una Progressive Web App (PWA) intuitiva y responsiva que te ayuda a decidir entre múltiples opciones de forma aleatoria. Puedes registrar opciones temporales o guardar listas favoritas para uso recurrente. La app está diseñada con animaciones suaves, menú móvil interactivo y modales personalizados para una experiencia visual agradable.
+Progressive Web App para elegir una opción al azar o guardar listas reutilizables en Firebase Firestore.
 
----
+## Funciones
 
-## 🚀 Funcionalidades principales
+- Registra opciones temporales separadas por comas o saltos de línea; se eliminan duplicados sin distinguir mayúsculas.
+- Anima la selección con una ruleta que desacelera y revela el resultado. Respeta la preferencia de movimiento reducido del dispositivo.
+- Comparte el resultado como imagen o lo descarga cuando el navegador no admite compartir archivos.
+- Crea, busca, consulta, edita y elimina listas favoritas.
+- Conserva una caché local de Firestore para consultar datos recientes cuando no hay conexión.
+- Ofrece instalación como PWA y aviso para aplicar actualizaciones disponibles.
 
-### 🔢 Registro de Opciones
-- Introduce opciones separadas por comas o saltos de línea.
-- Visualiza las opciones como botones removibles.
-- Valida entradas vacías o repetidas.
+## Desarrollo local
 
-### 🎰 Selección Aleatoria
-- Al hacer clic en `RANDOM OPTION`, se inicia una animación que muestra una opción al azar.
-- Las opciones se eligen solo si hay mínimo dos registradas.
-- Modal visual con transición de texto animado.
+```sh
+npm install
+npm start
+```
 
-### ⭐ Favoritos
-- Página dedicada para guardar listas de opciones favoritas (como "Cena", "Películas", etc.).
-- Visualiza las listas en tarjetas responsivas.
-- Cada tarjeta permite:
-  - 👁️ Ver opciones (pendiente).
-  - ✏️ Editar lista (pendiente).
-  - 🔀 `SHUFFLE`: elige una opción al azar de esa lista con la animación.
-  - 🗑️ `DELETE`: elimina la lista con confirmación por modal.
+La app usa un proyecto de Firebase configurado en `src/firebaseConfig.js`. Las operaciones de favoritos requieren acceso a Firestore. Los datos se almacenan en la colección `favoriteLists`.
 
-### 📦 Almacenamiento en Firebase
-- Las listas favoritas se guardan y leen desde Firestore.
-- Soporte para operaciones CRUD básicas (guardar, leer, eliminar).
+## Comprobaciones y despliegue
 
----
+```sh
+npm test -- --watchAll=false
+npm run build
+```
 
-## 🖼️ Estética y UX
-- Paleta visual: fondo beige `#FFCE32`, botones y texto en gris oscuro `#323232`.
-- Botones redondeados, sombras suaves y tipografía clara.
-- Diseño totalmente responsive (mobile-first).
+El despliegue configurado usa GitHub Pages bajo `/domchooseapp/`:
+
+```sh
+npm run deploy
+```
+
+Los iconos PWA se encuentran en `public/icons/`; el manifiesto declara tamaños reales de 192 × 192 y 512 × 512 píxeles.

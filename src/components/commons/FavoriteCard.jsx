@@ -2,56 +2,55 @@
 import React from 'react';
 import ButtonIcon from './ButtonIcon';
 import { Eye, Pencil, Shuffle, Trash2 } from 'lucide-react';
-import Skeleton from 'react-loading-skeleton';
-import 'react-loading-skeleton/dist/skeleton.css';
 
 const FavoriteCard = ({
   title = '',
-  loading = false,
   onView,
   onEdit,
   onShuffle,
-  onDelete
+  onDelete,
+  canShuffle = true,
 }) => {
   return (
     <div className="favorite-card">
       <h3 className="card-title">
-        {loading ? <Skeleton width={120} height={20} baseColor="#1D63FF" highlightColor="#fff" borderRadius="0.5rem" /> : title.toUpperCase()}
+        {title.toUpperCase()}
       </h3>
       <div className="card-buttons">
         <ButtonIcon
-          title="VIEW"
+          title="VER OPCIONES"
+          aria-label={`Ver opciones de ${title}`}
           onClick={onView}
           icon={Eye}
           size={16}
           className="iconButton"
-          disabled={loading}
         />
         <div className="button-column">
           <ButtonIcon
-            title="EDIT"
+          title="EDITAR"
+          aria-label={`Editar ${title}`}
             onClick={onEdit}
             icon={Pencil}
             size={16}
             className="iconButton"
-            disabled={loading}
           />
           <ButtonIcon
-            title="SHUFFLE"
+            title="ELEGIR AL AZAR"
+            aria-label={`Elegir al azar de ${title}`}
             onClick={onShuffle}
             icon={Shuffle}
             size={16}
             className="iconButton"
-            disabled={loading}
+            disabled={!canShuffle}
           />
         </div>
         <ButtonIcon
-          title="DELETE"
+          title="ELIMINAR"
+          aria-label={`Eliminar ${title}`}
           onClick={onDelete}
           icon={Trash2}
           size={16}
           className="iconButton"
-          disabled={loading}
         />
       </div>
     </div>

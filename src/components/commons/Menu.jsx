@@ -1,77 +1,19 @@
-// src/components/commons/Menu.jsx
-import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import "../../styles/commons/Menu.css";
+import React from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import { Heart, Shuffle, Download } from 'lucide-react';
+import '../../styles/commons/Menu.css';
 
-const navItems = [
-  { label: "Home", path: "/home" },
-  { label: "Favorites", path: "/favorites" },
-  { label: "Contact", path: "/contact" },
-];
-
-const Menu = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const toggleMenu = () => setIsOpen(prev => !prev);
-
-  const handleNavigate = (path) => {
-    setIsOpen(false);
-    setTimeout(() => navigate(path), 400);
-  };
-
-  return (
-    <div className="menu-content">
-      <div
-        className={`menu-icon ${isOpen ? "open" : ""}`}
-        onClick={toggleMenu}
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="overlay-menu"
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <motion.ul
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.1 } },
-              }}
-            >
-              {navItems.map((item) => {
-                const isActive = location.pathname === item.path;
-                return (
-                  <motion.li
-                    key={item.path}
-                    className={isActive ? "active" : ""}
-                    variants={{
-                      hidden: { opacity: 0, y: 10 },
-                      visible: { opacity: 1, y: 0 },
-                    }}
-                    whileHover={{ scale: 1.5 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => handleNavigate(item.path)}
-                  >
-                    {item.label}
-                  </motion.li>
-                );
-              })}
-            </motion.ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
+const Menu = ({ installAvailable = false, onInstall }) => (
+  <header className="app-header">
+    <Link className="brand-lockup" to="/home" aria-label="DomChoose, elegir opciones">
+      <span className="brand-mark"><Shuffle size={18} strokeWidth={2.5} /></span><span>domchoose</span>
+    </Link>
+    <nav className="primary-navigation" aria-label="Navegación principal">
+      <NavLink to="/home" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>Elegir</NavLink>
+      <NavLink to="/favorites" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}><Heart size={16} /> Favoritos</NavLink>
+      {installAvailable && <button className="nav-install" type="button" onClick={onInstall}><Download size={16} /> Instalar</button>}
+    </nav>
+  </header>
+);
 
 export default Menu;

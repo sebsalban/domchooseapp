@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>Redirecting...</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <link rel="manifest" href="manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <title>domchooseapp</title>
+    <title>DomChoose — Decide con diversión</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Añade opciones y deja que DomChoose te ayude a decidir al azar." />
+    <meta name="theme-color" content="#FFCE32" />
+    <link rel="icon" type="image/png" href="%PUBLIC_URL%/icons/icon-192x192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <script>
-      if (location.pathname !== "/" && !location.pathname.startsWith("/?")) {
-        const redirectTo = sessionStorage.redirect || "/";
-        sessionStorage.redirect = location.pathname;
-      };
+      const redirect = sessionStorage.redirect;
+      if (redirect) {
+        sessionStorage.removeItem("redirect");
+        const target = new URL(redirect, location.origin);
+        history.replaceState(null, "", target.pathname + target.search + target.hash);
+      }
     </script>
   </head>
 <body id="body">

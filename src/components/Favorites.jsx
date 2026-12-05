@@ -1,18 +1,20 @@
 // src/components/Favorites.jsx
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "../styles/Favorites.css";
 import 'react-toastify/dist/ReactToastify.css';
 import Menu from './commons/Menu';
 import ButtonIcon from '../components/commons/ButtonIcon';
+import ButtonText from '../components/commons/ButtonText';
 import AddFavoriteModal from "../components/modals/AddFavoriteModal";
 import RandomOptionModal from "../components/modals/RandomOptionModal";
 import EditFavoriteModal from "../components/modals/EditFavoriteModal";
 import LoaderOverlay from "../components/loaders/LoaderOverlay";
 import DeleteConfirmationModal from "../components/modals/DeleteConfirmationModal";
+import ViewFavoriteModal from "../components/modals/ViewFavoriteModal";
 import FavoriteCard from '../components/commons/FavoriteCard';
 import { toast, ToastContainer, Slide } from 'react-toastify';
 import { getFavoriteLists, saveFavoriteList, deleteFavoriteList } from "../firebase/favoriteService";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 const Favorites = () => {
   const [showModal, setShowModal] = useState(false);
@@ -23,48 +25,55 @@ const Favorites = () => {
   const [favoriteLists, setFavoriteLists] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const [search, setSearch] = useState("");
   const [showEditModal, setShowEditModal] = useState(false);
   const [listToEdit, setListToEdit] = useState(null);
+  const [listToView, setListToView] = useState(null);
 
   const [showShuffleModal, setShowShuffleModal] = useState(false);
   const [shuffledOptions, setShuffledOptions] = useState([]);
   const [shuffledOption, setShuffledOption] = useState("");
 
-  useEffect(() => {
-    fetchFavorites();
-  }, []);
-
-  const fetchFavorites = async () => {
+  const fetchFavorites = useCallback(async () => {
     setIsFetching(true);
     try {
       const lists = await getFavoriteLists();
       setFavoriteLists(lists);
+      setFetchError(false);
     } catch (error) {
-      toast.error("Error getting favorites list!");
+      setFetchError(true);
     } finally {
       setIsFetching(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchFavorites();
+  }, [fetchFavorites]);
 
   const handleSaveFavorite = async () => {
-    if (!title.trim() || !options.trim()) return;
     setIsLoading(true);
-    const parsedOptions = options
-      .split(/[\n,]+/)
-      .map(opt => opt.trim())
-      .filter(opt => opt);
+    const parsedOptions = options.split(/[\n,]+/).map((opt) => opt.trim()).filter(Boolean);
     try {
       await saveFavoriteList(title, parsedOptions);
       setShowModal(false);
       setTitle("");
       setOptions("");
-      fetchFavorites();
+      await fetchFavorites();
+      toast.success("Lista guardada.");
     } catch (err) {
-      toast.error("Error saving to favorites!");
+      toast.error(err.message || "No se pudo guardar la lista.");
     } finally {
       setIsLoading(false);
-      toast.success("Option saved to favorites!");
     }
+  };
+
+  const handleCloseAdd = () => {
+    if (isLoading) return;
+    setShowModal(false);
+    setTitle("");
+    setOptions("");
   };
 
   const handleDeleteClick = (listId) => {
@@ -78,15 +87,43 @@ const Favorites = () => {
     try {
       await deleteFavoriteList(listToDelete);
       setFavoriteLists(prev => prev.filter(list => list.id !== listToDelete));
-    } catch (error) {
-      toast.error("Error deleting list!");
-    } finally {
+      toast.success("Lista eliminada.");
       setShowDeleteModal(false);
       setListToDelete(null);
+    } catch (error) {
+      toast.error(error.message || "No se pudo eliminar la lista.");
+    } finally {
       setIsLoading(false);
-      toast.success("List successfully deleted!");
     }
   };
+
+  const handleEditClick = (list) => {
+    setListToEdit(list);
+    setShowEditModal(true);
+  };
+
+  const handleViewClick = (list) => {
+    setListToView(list);
+  };
+
+  const handleSaveEditedList = async (updatedTitle, updatedOptions) => {
+    if (!listToEdit?.id) return;
+    setIsLoading(true);
+    try {
+      await saveFavoriteList(updatedTitle, updatedOptions, listToEdit.id);
+      toast.success("Lista actualizada.");
+      await fetchFavorites();
+      setShowEditModal(false);
+    } catch (err) {
+      toast.error(err.message || "No se pudo actualizar la lista.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const visibleLists = favoriteLists.filter((list) =>
+    list.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
+  );
 
   const handleShuffle = (optionsArray) => {
     if (!optionsArray || optionsArray.length < 2) return;
@@ -96,62 +133,63 @@ const Favorites = () => {
     setShowShuffleModal(true);
   };
 
-  const handleEditClick = (list) => {
-    setListToEdit(list);
-    setShowEditModal(true);
-  };
-
-  const handleSaveEditedList = async (updatedTitle, updatedOptions) => {
-    if (!listToEdit?.id) return;
-    setIsLoading(true);
-    try {
-      await saveFavoriteList(updatedTitle, updatedOptions, listToEdit.id);
-      toast.success("List updated successfully!");
-      fetchFavorites();
-      setShowEditModal(false);
-    } catch (err) {
-      toast.error("Error updating list!");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="favorites">
       <Menu />
       <div className="favorite-grid">
         <div className="favorites-header">
-          <h2 className="favorites-title">Favorites</h2>
-          <ButtonIcon className="iconButton" onClick={() => setShowModal(true)} icon={Plus} size={16} />
+          <h2 className="favorites-title">Favoritos</h2>
+          <ButtonIcon title="Crear una lista" className="iconButton" onClick={() => setShowModal(true)} icon={Plus} size={18} />
         </div>
 
+        {!isFetching && !fetchError && favoriteLists.length > 0 && (
+          <label className="favorites-search">
+            <Search size={18} aria-hidden="true" />
+            <span className="visually-hidden">Buscar listas</span>
+            <input
+              type="search"
+              placeholder="Buscar listas…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        )}
+
         {isFetching
-          ? Array.from({ length: 7 }).map((_, i) => (
-              <FavoriteCard key={`skeleton-${i}`} loading />
-            ))
-          : favoriteLists.map((list) => (
+          ? <div className="favorites-loading" role="status" aria-live="polite">Cargando listas…</div>
+          : fetchError
+            ? <div className="favorites-empty" role="alert">
+                <p>No se pudieron cargar las listas. Comprueba tu conexión.</p>
+                <ButtonText className="btnText" title="REINTENTAR" onClick={fetchFavorites} />
+              </div>
+            : visibleLists.length === 0
+              ? <div className="favorites-empty" role="status">
+                  <p>{search ? "No hay listas que coincidan con tu búsqueda." : "Aún no tienes listas guardadas."}</p>
+                  {!search && <ButtonText className="btnText" title="CREAR MI PRIMERA LISTA" onClick={() => setShowModal(true)} />}
+                </div>
+              : visibleLists.map((list) => (
               <FavoriteCard
                 key={list.id}
                 title={list.title}
                 onEdit={() => handleEditClick(list)}
                 onShuffle={() => handleShuffle(list.options)}
+                canShuffle={list.options.length >= 2}
                 onDelete={() => handleDeleteClick(list.id)}
-                onView={() => {}}
+                onView={() => handleViewClick(list)}
               />
-            ))}
+              ))}
 
       </div>
 
       {showModal && (
         <AddFavoriteModal
-          onClose={() => setShowModal(false)}
+          onClose={handleCloseAdd}
           onSave={handleSaveFavorite}
+          isLoading={isLoading}
           title={title}
           setTitle={setTitle}
           options={options}
           setOptions={setOptions}
-          isLoading={isLoading}
-          setIsLoading={setIsLoading}
         />
       )}
 
@@ -160,7 +198,6 @@ const Favorites = () => {
           onClose={() => setShowDeleteModal(false)}
           onConfirm={handleConfirmDelete}
           isLoading={isLoading}
-          setIsLoading={setIsLoading}
         />
       )}
 
@@ -178,7 +215,12 @@ const Favorites = () => {
           initialOptions={listToEdit.options}
           onClose={() => setShowEditModal(false)}
           onSave={handleSaveEditedList}
+          isLoading={isLoading}
         />
+      )}
+
+      {listToView && (
+        <ViewFavoriteModal list={listToView} onClose={() => setListToView(null)} />
       )}
 
       {isLoading && <LoaderOverlay />}

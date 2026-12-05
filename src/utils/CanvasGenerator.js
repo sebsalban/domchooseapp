@@ -1,10 +1,11 @@
 // src/utils/CanvasGenerator.js
-export async function generateAndShareCanvas(option, attempt = 1) {
+export async function generateAndShareCanvas(option) {
     const size = 500;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No se pudo crear la imagen.');
   
     // Fondo
     ctx.fillStyle = '#FFCE32';
@@ -15,7 +16,7 @@ export async function generateAndShareCanvas(option, attempt = 1) {
     ctx.font = '28px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('YOUR OPTION IS', size / 2, 30);
+    ctx.fillText('TU ELECCIÓN', size / 2, 30);
   
     // Círculo
     const circleX = size / 2;
@@ -37,7 +38,21 @@ export async function generateAndShareCanvas(option, attempt = 1) {
     const lineHeight = 26;
   
     const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
-      const words = text.split(' ');
+      const words = String(text).trim().split(/\s+/).flatMap((word) => {
+        if (ctx.measureText(word).width <= maxWidth) return [word];
+        const pieces = [];
+        let piece = '';
+        for (const character of word) {
+          if (piece && ctx.measureText(piece + character).width > maxWidth) {
+            pieces.push(piece);
+            piece = character;
+          } else {
+            piece += character;
+          }
+        }
+        if (piece) pieces.push(piece);
+        return pieces;
+      });
       let line = '';
       const lines = [];
   
@@ -65,39 +80,47 @@ export async function generateAndShareCanvas(option, attempt = 1) {
   
     wrapText(ctx, option, circleX, circleY - 20, maxTextWidth, lineHeight);
   
-    // Intento
+    // Firma visual
     ctx.font = '18px Arial';
-    ctx.fillText(`FIRST ATTEMPT: ${attempt}`, circleX, circleY + 65);
+    ctx.fillText('DOMCHOOSE', circleX, circleY + 65);
   
     // Convertir a Blob
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       canvas.toBlob(async (blob) => {
-        if (!blob) return;
+        if (!blob) {
+          reject(new Error('No se pudo crear la imagen.'));
+          return;
+        }
   
-        const file = new File([blob], `${option}.png`, { type: 'image/png' });
+        const safeName = encodeURIComponent(String(option).slice(0, 80)).replace(/%/g, '_') || 'domchoose';
+        const file = typeof File !== 'undefined' ? new File([blob], `${safeName}.png`, { type: 'image/png' }) : null;
   
         // Intentar compartir
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
-              title: `My Random Option is: ${option}`,
-              text: `Check out the option I got: ${option}`,
+              title: `Mi elección: ${option}`,
+              text: `La opción elegida en DomChoose es: ${option}`,
               files: [file],
             });
           } catch (error) {
-            console.error('Error al compartir:', error);
+            if (error.name !== 'AbortError') reject(error);
+            else resolve();
           }
         } else {
-          // Fallback: descarga
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${option}.png`;
-          link.click();
-          URL.revokeObjectURL(url);
+          try {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${safeName}.png`;
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          resolve();
         }
-  
-        resolve();
       }, 'image/png');
     });
   }
